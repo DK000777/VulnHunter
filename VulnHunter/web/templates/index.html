@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced Penetration Testing Framework</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .gradient-bg {
+            background: linear-gradient(135deg, #1e3a8a 0%, #7c3aed 100%);
+        }
+        .card-hover:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        }
+        .pulse-dot {
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        .scrollbar-thin::-webkit-scrollbar {
+            width: 6px;
+        }
+        .scrollbar-thin::-webkit-scrollbar-track {
+            background: #1f2937;
+        }
+        .scrollbar-thin::-webkit-scrollbar-thumb {
+            background: #4b5563;
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body class="bg-gray-900 text-white min-h-screen">
+    <!-- Navigation -->
+    <nav class="gradient-bg shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-3">
+                    <i class="fas fa-shield-alt text-3xl"></i>
+                    <h1 class="text-2xl font-bold">PenTest Framework</h1>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <div id="connection-status" class="flex items-center space-x-2">
+                        <span class="w-3 h-3 bg-green-500 rounded-full pulse-dot"></span>
+                        <span class="text-sm">Connected</span>
+                    </div>
+                    <button onclick="refreshDashboard()" class="bg-white/20 hover:bg-white/30 px-4 py-2 rounded-lg transition">
+                        <i class="fas fa-sync-alt mr-2"></i>Refresh
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="max-w-7xl mx-auto px-4 py-8">
+        <!-- Stats Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+            <div class="bg-gray-800 rounded-xl p-6 card-hover transition-all duration-300">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-gray-400 text-sm">Active Scans</p>
+                        <p id="stat-scans" class="text-3xl font-bold text-blue-400">0</p>
+                    </div>
+                    <i class="fas fa-radar text-4xl text-blue-400/30"></i>
+                </div>
+            </div>
+            <div class="bg-gray-800 rounded-xl p-6 card-hover transition-all duration-300">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-gray-400 text-sm">Vulnerabilities</p>
+                        <p id="stat-vulns" class="text-3xl font-bold text-red-400">0</p>
+                    </div>
+                    <i class="fas fa-bug text-4xl text-red-400/30"></i>
+                </div>
+            </div>
+            <div class="bg-gray-800 rounded-xl p-6 card-hover transition-all duration-300">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-gray-400 text-sm">Active Sessions</p>
+                        <p id="stat-sessions" class="text-3xl font-bold text-green-400">0</p>
+                    </div>
+                    <i class="fas fa-terminal text-4xl text-green-400/30"></i>
+                </div>
+            </div>
+            <div class="bg-gray-800 rounded-xl p-6 card-hover transition-all duration-300">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-gray-400 text-sm">Scheduled Tasks</p>
+                        <p id="stat-tasks" class="text-3xl font-bold text-purple-400">0</p>
+                    </div>
+                    <i class="fas fa-clock text-4xl text-purple-400/30"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <!-- Scan Panel -->
+            <div class="lg:col-span-2 bg-gray-800 rounded-xl p-6">
+                <h2 class="text-xl font-bold mb-4 flex items-center">
+                    <i class="fas fa-crosshairs mr-3 text-blue-400"></i>
+                    Vulnerability Scanner
+                </h2>
+                
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-sm text-gray-400 mb-2">Target IP/Hostname</label>
+                        <input type="text" id="scan-target" placeholder="192.168.1.1" 
+                            class="w-full bg-gray-700 border border-gray-600 rounded-lg px-4 py-2 focus:outline-none focus:border-blue-500">
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm text-gray-400 mb-2">Scan Type</label>
+                        <select id="scan-type" class="w-full bg-gray-700 border border-gray-600 rounded-lg px-4 py-2 focus:outline-none focus:border-blue-500">
+                            <option value="full">Full Scan</option>
+                            <option value="quick">Quick Scan</option>
+                            <option value="stealth">Stealth Scan</option>
+                        </select>
+                    </div>
+                    
+                    <div class="flex space-x-3">
+                        <button onclick="startScan()" class="flex-1 bg-blue-600 hover:bg-blue-700 px-6 py-3 rounded-lg font-semibold transition">
+                            <i class="fas fa-play mr-2"></i>Start Scan
+                        </button>
+                        <button onclick="startMultiScan()" class="flex-1 bg-purple-600 hover:bg-purple-700 px-6 py-3 rounded-lg font-semibold transition">
+                            <i class="fas fa-layer-group mr-2"></i>Multi-Target
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Scan Results -->
+                <div id="scan-results" class="mt-6 hidden">
+                    <h3 class="text-lg font-semibold mb-3">Scan Results</h3>
+                    <div id="scan-output" class="bg-gray-900 rounded-lg p-4 max-h-64 overflow-y-auto scrollbar-thin font-mono text-sm">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Metasploit Panel -->
+            <div class="bg-gray-800 rounded-xl p-6">
+                <h2 class="text-xl font-bold mb-4 flex items-center">
+                    <i class="fas fa-skull mr-3 text-red-400"></i>
+                    Metasploit
+                </h2>
+                
+                <div class="space-y-4">
+                    <button onclick="connectMetasploit()" class="w-full bg-red-600 hover:bg-red-700 px-4 py-2 rounded-lg transition">
+                        <i class="fas fa-plug mr-2"></i>Connect
+                    </button>
+                    
+                    <div>
+                        <label class="block text-sm text-gray-400 mb-2">Search Exploits</label>
+                        <div class="flex space-x-2">
+                            <input type="text" id="exploit-search" placeholder="e.g., ftp, ssh" 
+                                class="flex-1 bg-gray-700 border border-gray-600 rounded-lg px-4 py-2 focus:outline-none focus:border-red-500">
+                            <button onclick="searchExploits()" class="bg-gray-600 hover:bg-gray-700 px-4 py-2 rounded-lg transition">
+                                <i class="fas fa-search"></i>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm text-gray-400 mb-2">Auto-Exploit</label>
+                        <div class="grid grid-cols-2 gap-2">
+                            <input type="text" id="exploit-target" placeholder="Target" 
+                                class="bg-gray-700 border border-gray-600 rounded-lg px-3 py-2 text-sm">
+                            <input type="text" id="exploit-port" placeholder="Port" 
+                                class="bg-gray-700 border border-gray-600 rounded-lg px-3 py-2 text-sm">
+                            <input type="text" id="exploit-service" placeholder="Service" 
+                                class="bg-gray-700 border border-gray-600 rounded-lg px-3 py-2 text-sm col-span-2">
+                        </div>
+                        <button onclick="autoExploit()" class="w-full mt-2 bg-red-600 hover:bg-red-700 px-4 py-2 rounded-lg transition">
+                            <i class="fas fa-bomb mr-2"></i>Execute
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Sessions -->
+                <div class="mt-6">
+                    <h3 class="text-lg font-semibold mb-3">Active Sessions</h3>
+                    <div id="sessions-list" class="space-y-2 max-h-48 overflow-y-auto scrollbar-thin">
+                        <p class="text-gray-500 text-sm">No active sessions</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Scheduler Panel -->
+        <div class="mt-6 bg-gray-800 rounded-xl p-6">
+            <h2 class="text-xl font-bold mb-4 flex items-center">
+                <i class="fas fa-calendar-alt mr-3 text-purple-400"></i>
+                Task Scheduler
+            </h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-4">
+                <input type="text" id="task-name" placeholder="Task Name" 
+                    class="bg-gray-700 border border-gray-600 rounded-lg px-4 py-2 focus:outline-none focus:border-purple-500">
+                <input type="text" id="task-targets" placeholder="Targets (comma-separated)" 
+                    class="bg-gray-700 border border-gray-600 rounded-lg px-4 py-2 focus:outline-none focus:border-purple-500">
+                <select id="task-schedule" class="bg-gray-700 border border-gray-600 rounded-lg px-4 py-2 focus:outline-none focus:border-purple-500">
+                    <option value="once">Once (seconds)</option>
+                    <option value="interval">Interval (seconds)</option>
+                    <option value="daily">Daily (HH:MM)</option>
+                    <option value="weekly">Weekly (HH:MM)</option>
+                </select>
+                <input type="text" id="task-value" placeholder="Value" 
+                    class="bg-gray-700 border border-gray-600 rounded-lg px-4 py-2 focus:outline-none focus:border-purple-500">
+            </div>
+            
+            <div class="flex space-x-3 mb-4">
+                <select id="task-type" class="bg-gray-700 border border-gray-600 rounded-lg px-4 py-2 focus:outline-none focus:border-purple-500">
+                    <option value="scan">Scan</option>
+                    <option value="exploit">Exploit</option>
+                    <option value="report">Report</option>
+                </select>
+                <select id="task-priority" class="bg-gray-700 border border-gray-600 rounded-lg px-4 py-2 focus:outline-none focus:border-purple-500">
+                    <option value="low">Low Priority</option>
+                    <option value="medium">Medium Priority</option>
+                    <option value="high">High Priority</option>
+                    <option value="critical">Critical Priority</option>
+                </select>
+                <button onclick="addTask()" class="flex-1 bg-purple-600 hover:bg-purple-700 px-6 py-2 rounded-lg font-semibold transition">
+                    <i class="fas fa-plus mr-2"></i>Add Task
+                </button>
+            </div>
+
+            <!-- Tasks List -->
+            <div id="tasks-list" class="space-y-2 max-h-64 overflow-y-auto scrollbar-thin">
+                <p class="text-gray-500 text-sm">No scheduled tasks</p>
+            </div>
+        </div>
+
+        <!-- Reports Panel -->
+        <div class="mt-6 bg-gray-800 rounded-xl p-6">
+            <h2 class="text-xl font-bold mb-4 flex items-center">
+                <i class="fas fa-file-alt mr-3 text-green-400"></i>
+                Report Generation
+            </h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <button onclick="generateReport('pdf')" class="bg-green-600 hover:bg-green-700 px-6 py-3 rounded-lg font-semibold transition">
+                    <i class="fas fa-file-pdf mr-2"></i>Generate PDF
+                </button>
+                <button onclick="generateReport('html')" class="bg-blue-600 hover:bg-blue-700 px-6 py-3 rounded-lg font-semibold transition">
+                    <i class="fas fa-file-code mr-2"></i>Generate HTML
+                </button>
+                <button onclick="generateReport('json')" class="bg-yellow-600 hover:bg-yellow-700 px-6 py-3 rounded-lg font-semibold transition">
+                    <i class="fas fa-file-alt mr-2"></i>Generate JSON
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = '/api';
+
+        // Dashboard refresh
+        function refreshDashboard() {
+            updateStats();
+            loadSessions();
+            loadTasks();
+        }
+
+        // Update statistics
+        async function updateStats() {
+            try {
+                const response = await fetch(`${API_BASE}/scheduler/statistics`);
+                const data = await response.json();
+                
+                if (data.success) {
+                    document.getElementById('stat-scans').textContent = data.statistics.running || 0;
+                    document.getElementById('stat-tasks').textContent = data.statistics.total_tasks || 0;
+                }
+            } catch (error) {
+                console.error('Failed to update stats:', error);
+            }
+        }
+
+        // Start scan
+        async function startScan() {
+            const target = document.getElementById('scan-target').value;
+            const scanType = document.getElementById('scan-type').value;
+            
+            if (!target) {
+                alert('Please enter a target');
+                return;
+            }
+
+            const resultsDiv = document.getElementById('scan-results');
+            const outputDiv = document.getElementById('scan-output');
+            resultsDiv.classList.remove('hidden');
+            outputDiv.innerHTML = '<p class="text-yellow-400">Starting scan...</p>';
+
+            try {
+                const response = await fetch(`${API_BASE}/scan`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ target, scan_type: scanType })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    const result = data.result;
+                    let html = `<p class="text-green-400 mb-2">Scan completed in ${result.scan_duration.toFixed(2)}s</p>`;
+                    html += `<p class="mb-2">Open Ports: ${result.open_ports.length}</p>`;
+                    html += `<p class="mb-2">Vulnerabilities: ${result.vulnerabilities.length}</p>`;
+                    
+                    if (result.vulnerabilities.length > 0) {
+                        html += '<div class="mt-3">';
+                        result.vulnerabilities.forEach(vuln => {
+                            const severityColor = vuln.severity === 'critical' ? 'text-red-500' : 
+                                                  vuln.severity === 'high' ? 'text-orange-500' :
+                                                  vuln.severity === 'medium' ? 'text-yellow-500' : 'text-green-500';
+                            html += `<p class="${severityColor}">[${vuln.severity.toUpperCase()}] ${vuln.name} - CVSS: ${vuln.cvss_score}</p>`;
+                        });
+                        html += '</div>';
+                    }
+                    
+                    outputDiv.innerHTML = html;
+                } else {
+                    outputDiv.innerHTML = `<p class="text-red-400">Error: ${data.error}</p>`;
+                }
+            } catch (error) {
+                outputDiv.innerHTML = `<p class="text-red-400">Error: ${error.message}</p>`;
+            }
+        }
+
+        // Start multi-target scan
+        async function startMultiScan() {
+            const targets = prompt('Enter targets (comma-separated):');
+            if (!targets) return;
+
+            const targetsList = targets.split(',').map(t => t.trim());
+            const outputDiv = document.getElementById('scan-output');
+            const resultsDiv = document.getElementById('scan-results');
+            resultsDiv.classList.remove('hidden');
+            outputDiv.innerHTML = '<p class="text-yellow-400">Starting multi-target scan...</p>';
+
+            try {
+                const response = await fetch(`${API_BASE}/scan/multiple`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ targets: targetsList })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    let html = `<p class="text-green-400 mb-2">Multi-target scan completed</p>`;
+                    data.results.forEach(result => {
+                        html += `<p class="mb-1">${result.target}: ${result.vulnerabilities.length} vulnerabilities</p>`;
+                    });
+                    outputDiv.innerHTML = html;
+                } else {
+                    outputDiv.innerHTML = `<p class="text-red-400">Error: ${data.error}</p>`;
+                }
+            } catch (error) {
+                outputDiv.innerHTML = `<p class="text-red-400">Error: ${error.message}</p>`;
+            }
+        }
+
+        // Metasploit connection
+        async function connectMetasploit() {
+            try {
+                const response = await fetch(`${API_BASE}/metasploit/connect`, {
+                    method: 'POST'
+                });
+                const data = await response.json();
+                
+                if (data.success) {
+                    alert('Connected to Metasploit');
+                    loadSessions();
+                } else {
+                    alert('Connection failed');
+                }
+            } catch (error) {
+                alert('Error: ' + error.message);
+            }
+        }
+
+        // Search exploits
+        async function searchExploits() {
+            const term = document.getElementById('exploit-search').value;
+            if (!term) return;
+
+            try {
+                const response = await fetch(`${API_BASE}/metasploit/exploits/search`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ term })
+                });
+                const data = await response.json();
+                
+                if (data.success) {
+                    alert(`Found ${data.exploits.length} exploits`);
+                }
+            } catch (error) {
+                alert('Error: ' + error.message);
+            }
+        }
+
+        // Auto exploit
+        async function autoExploit() {
+            const target = document.getElementById('exploit-target').value;
+            const port = document.getElementById('exploit-port').value;
+            const service = document.getElementById('exploit-service').value;
+            
+            if (!target || !port || !service) {
+                alert('Please fill all fields');
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE}/metasploit/auto-exploit`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ target, port: parseInt(port), service })
+                });
+                const data = await response.json();
+                
+                if (data.success) {
+                    alert('Exploit executed');
+                    loadSessions();
+                } else {
+                    alert('Exploit failed');
+                }
+            } catch (error) {
+                alert('Error: ' + error.message);
+            }
+        }
+
+        // Load sessions
+        async function loadSessions() {
+            try {
+                const response = await fetch(`${API_BASE}/metasploit/sessions`);
+                const data = await response.json();
+                
+                const sessionsList = document.getElementById('sessions-list');
+                
+                if (data.success && data.sessions.length > 0) {
+                    document.getElementById('stat-sessions').textContent = data.sessions.length;
+                    sessionsList.innerHTML = data.sessions.map(session => `
+                        <div class="bg-gray-700 rounded-lg p-3 flex justify-between items-center">
+                            <div>
+                                <p class="text-sm font-semibold">${session.tunnel_peer}</p>
+                                <p class="text-xs text-gray-400">${session.type} - ${session.via_exploit}</p>
+                            </div>
+                            <button onclick="killSession('${session.sid}')" class="text-red-400 hover:text-red-300">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </div>
+                    `).join('');
+                } else {
+                    sessionsList.innerHTML = '<p class="text-gray-500 text-sm">No active sessions</p>';
+                    document.getElementById('stat-sessions').textContent = '0';
+                }
+            } catch (error) {
+                console.error('Failed to load sessions:', error);
+            }
+        }
+
+        // Kill session
+        async function killSession(sessionId) {
+            try {
+                const response = await fetch(`${API_BASE}/metasploit/sessions/${sessionId}/kill`, {
+                    method: 'POST'
+                });
+                loadSessions();
+            } catch (error) {
+                console.error('Failed to kill session:', error);
+            }
+        }
+
+        // Add task
+        async function addTask() {
+            const name = document.getElementById('task-name').value;
+            const targets = document.getElementById('task-targets').value.split(',').map(t => t.trim());
+            const scheduleType = document.getElementById('task-schedule').value;
+            const scheduleValue = document.getElementById('task-value').value;
+            const taskType = document.getElementById('task-type').value;
+            const priority = document.getElementById('task-priority').value;
+            
+            if (!name || !targets.length || !scheduleValue) {
+                alert('Please fill all required fields');
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE}/scheduler/tasks`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        name,
+                        targets,
+                        task_type: taskType,
+                        schedule_type: scheduleType,
+                        schedule_value: scheduleValue,
+                        priority
+                    })
+                });
+                const data = await response.json();
+                
+                if (data.success) {
+                    alert('Task added successfully');
+                    loadTasks();
+                    updateStats();
+                } else {
+                    alert('Failed to add task');
+                }
+            } catch (error) {
+                alert('Error: ' + error.message);
+            }
+        }
+
+        // Load tasks
+        async function loadTasks() {
+            try {
+                const response = await fetch(`${API_BASE}/scheduler/tasks`);
+                const data = await response.json();
+                
+                const tasksList = document.getElementById('tasks-list');
+                
+                if (data.success && data.tasks.length > 0) {
+                    tasksList.innerHTML = data.tasks.map(task => `
+                        <div class="bg-gray-700 rounded-lg p-3 flex justify-between items-center">
+                            <div>
+                                <p class="text-sm font-semibold">${task.name}</p>
+                                <p class="text-xs text-gray-400">${task.targets.join(', ')} - ${task.status}</p>
+                            </div>
+                            <div class="flex space-x-2">
+                                <button onclick="cancelTask('${task.task_id}')" class="text-yellow-400 hover:text-yellow-300">
+                                    <i class="fas fa-pause"></i>
+                                </button>
+                                <button onclick="deleteTask('${task.task_id}')" class="text-red-400 hover:text-red-300">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+                    `).join('');
+                } else {
+                    tasksList.innerHTML = '<p class="text-gray-500 text-sm">No scheduled tasks</p>';
+                }
+            } catch (error) {
+                console.error('Failed to load tasks:', error);
+            }
+        }
+
+        // Cancel task
+        async function cancelTask(taskId) {
+            try {
+                const response = await fetch(`${API_BASE}/scheduler/tasks/${taskId}/cancel`, {
+                    method: 'POST'
+                });
+                loadTasks();
+            } catch (error) {
+                console.error('Failed to cancel task:', error);
+            }
+        }
+
+        // Delete task
+        async function deleteTask(taskId) {
+            try {
+                const response = await fetch(`${API_BASE}/scheduler/tasks/${taskId}`, {
+                    method: 'DELETE'
+                });
+                loadTasks();
+                updateStats();
+            } catch (error) {
+                console.error('Failed to delete task:', error);
+            }
+        }
+
+        // Generate report
+        async function generateReport(format) {
+            alert(`Generating ${format.toUpperCase()} report...`);
+            // This would use the scan results to generate a report
+        }
+
+        // Initialize
+        refreshDashboard();
+        setInterval(refreshDashboard, 30000); // Refresh every 30 seconds
+    </script>
+</body>
+</html>

@@ -1,0 +1,43 @@
+# Penetration Testing Framework Configuration
+
+# Metasploit RPC Configuration
+metasploit:
+  host: localhost
+  port: 55553
+  username: msf
+  password: password
+
+# Vulnerability Scanner Configuration
+scanner:
+  nmap_path: nmap
+  default_ports: "1-65535"
+  scan_timeout: 3600
+  max_threads: 10
+
+# Report Configuration
+reports:
+  output_dir: ./reports
+  formats: [pdf, html, json]
+  risk_thresholds:
+    critical: 9.0
+    high: 7.0
+    medium: 4.0
+    low: 1.0
+
+# Scheduler Configuration
+scheduler:
+  max_concurrent_scans: 5
+  default_interval: 3600
+  retry_attempts: 3
+
+# Database Configuration
+database:
+  type: sqlite
+  path: ./data/pentest_framework.db
+
+# Logging Configuration
+logging:
+  level: INFO
+  file: ./logs/framework.log
+  max_size: 10485760
+  backup_count: 5
